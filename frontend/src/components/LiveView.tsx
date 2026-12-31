@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { logFetchFailure } from "@/instrument"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -43,6 +44,7 @@ export function LiveView() {
       setLastFetch(new Date())
       setError(null)
     } catch (e) {
+      logFetchFailure("/live")
       setError(e instanceof Error ? e.message : "Failed to fetch")
     } finally {
       setLoading(false)

@@ -13,10 +13,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.collector import collect_capacity
 from app.db import get_history, get_live, get_typical_week, init_db
+from app.monitoring import configure_sentry
 from app.prediction import prediction_service
 from app.request_logging import RequestLoggingMiddleware, configure_access_logging
 
 logging.basicConfig(level=logging.INFO)
+configure_sentry()
 logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).parent.parent.parent / "frontend" / "dist"

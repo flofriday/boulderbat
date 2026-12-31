@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { logFetchFailure } from "@/instrument"
 import { ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, ReferenceLine } from "recharts"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
@@ -147,7 +148,9 @@ export function HistoryView() {
         setError(null)
       })
       .catch(e => {
-        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Failed to fetch")
+        if (controller.signal.aborted) return
+        logFetchFailure("/history")
+        setError(e instanceof Error ? e.message : "Failed to fetch")
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     }
@@ -168,7 +171,9 @@ export function HistoryView() {
         const data: PredictionResponse = await response.json()
         if (!controller.signal.aborted) setForecastState({ day: selectedDay, data, loading: false })
       } catch (error) {
-        if (!controller.signal.aborted) setForecastState({ day: selectedDay, error: error instanceof Error ? error.message : "Could not load prediction.", loading: false })
+        if (controller.signal.aborted) return
+        logFetchFailure("/prediction")
+        setForecastState({ day: selectedDay, error: error instanceof Error ? error.message : "Could not load prediction.", loading: false })
       }
     }
     const initial = window.setTimeout(() => { void refreshPrediction() }, 0)

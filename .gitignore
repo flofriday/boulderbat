@@ -6,6 +6,9 @@ dist/
 wheels/
 *.egg-info
 .venv
+.env
+.env.*
+!.env.example
 
 # Frontend
 frontend/node_modules/

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { logFetchFailure } from "@/instrument"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { searchParams, updateUrl } from "@/lib/url-state"
@@ -64,7 +65,9 @@ export function TypicalWeekView() {
         setError(null)
       })
       .catch(fetchError => {
-        if (!cancelled) setError(fetchError instanceof Error ? fetchError.message : "Failed to fetch")
+        if (cancelled) return
+        logFetchFailure("/typical-week")
+        setError(fetchError instanceof Error ? fetchError.message : "Failed to fetch")
       })
       .finally(() => { if (!cancelled) setLoading(false) })
 

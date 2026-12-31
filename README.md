@@ -50,6 +50,60 @@ To build the frontend for production (served by the backend):
 cd frontend && npm run build
 ```
 
+## Sentry
+
+Monitoring is optional. Each app starts without Sentry when its DSN is absent.
+Use the public client DSNs from the `5585aa472c2b` organization. Keep local
+settings in these ignored files, which Docker also excludes.
+
+| File | Variable | Sentry project |
+| --- | --- | --- |
+| `backend/.env.local` | `SENTRY_DSN` | `boulderbat-backend` |
+| `frontend/.env.development.local` | `VITE_SENTRY_DSN` | `boulderbat-frontend` |
+
+Start the backend with `uv run --env-file .env.local fastapi dev main.py` from
+`backend/`. Vite reads its file automatically with `npm run dev`. Both apps
+sample all development traces and 10% of production traces. React masks text
+and inputs and blocks media in Session Replay. It samples 10% of sessions and
+captures replays for errors in the remaining sessions. The backend excludes
+access and HTTP client logs from Sentry because they can contain IP addresses
+or query tokens.
+
+### Production
+
+In Dokploy, set `VITE_SENTRY_DSN` under **Build Arguments** and `SENTRY_DSN`
+under **Environment Variables**. Use **Build Secrets** for the optional
+`SENTRY_AUTH_TOKEN`. Leave `SENTRY_RELEASE` unset if the commit is unavailable.
+Rebuild after changing the frontend DSN because Vite embeds it in the bundle.
+
+For a manual Docker build, export the DSNs and use the deployed Git commit
+as an optional shared release identifier.
+
+```bash
+docker build --build-arg VITE_SENTRY_DSN \
+  --build-arg SENTRY_RELEASE="$(git rev-parse HEAD)" \
+  --secret id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN -t boulderbat .
+docker run -p 8000:8000 -v boulderbat-data:/data -e SENTRY_DSN boulderbat
+```
+
+For readable production JavaScript stack traces, supply `SENTRY_AUTH_TOKEN`
+as a CI secret for the build. With the token, the Vite plugin uploads hidden
+source maps, including original source, to `boulderbat-frontend` and removes
+the maps from the build output. Omit the `--secret` option to skip uploads.
+When enabling uploads for a previously cached build, rebuild the frontend
+stage with `--no-cache-filter frontend`. Never use a `VITE_` prefix or a Docker
+build argument for the token.
+
+Docker sets `SENTRY_ENVIRONMENT=production`. Only this environment enables
+the APScheduler integration. The first scheduled run creates the `collect`
+monitor in Sentry. It checks that the job runs every five minutes and finishes
+without an uncaught exception. Individual provider failures are logged separately.
+
+Outside Docker, set `SENTRY_ENVIRONMENT=production` and `SENTRY_RELEASE` on
+the server. Set `VITE_SENTRY_RELEASE` to the same value for `npm run build`.
+
+## Database and request logging
+
 By default the database is written to `data/boulderbat.db`. Override with the `DB_PATH` environment variable.
 
 HTTP access logs include the status code and server-side response duration in

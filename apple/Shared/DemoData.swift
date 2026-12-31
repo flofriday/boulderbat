@@ -33,7 +33,7 @@ enum DemoData {
             forecasts.append(.init(locationId: gym.id, title: gym.title, status: "ok", reason: nil, points: points))
         }
         return .init(fetchedAt: displayNow, day: day, live: live, readings: readings,
-                     forecast: .init(date: day, timezone: "Europe/Vienna", model: "Timestral-5M", generatedAt: displayNow, contextEnd: displayNow, validUntil: range.upperBound.addingTimeInterval(-1), locations: forecasts), forecastError: nil)
+                     forecast: .init(date: day, timezone: "Europe/Vienna", model: "Timestral-28M", generatedAt: displayNow, contextEnd: displayNow, validUntil: range.upperBound.addingTimeInterval(-1), locations: forecasts), forecastError: nil)
     }
     static var week: TypicalWeek {
         .init(cells: (8..<24).flatMap { hour in (0..<7).map { day in

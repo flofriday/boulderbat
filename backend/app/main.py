@@ -155,7 +155,7 @@ async def typical_week(
 async def prediction(params: Annotated[PredictionQuery, Query()]):
     """Forecast the remainder of today, from the latest reading to 23:59:59 Europe/Vienna.
 
-    Uses Timestral-5M with up to eight weeks of history at the collected 5-minute
+    Uses Timestral-28M with up to eight weeks of history at the collected 5-minute
     rate. No date or horizon override is accepted. The response anchors the forecast
     at the latest observed reading so it continues the recorded line without a seam.
     """

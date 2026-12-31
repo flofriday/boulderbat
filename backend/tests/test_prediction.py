@@ -47,7 +47,7 @@ class PredictionTests(unittest.IsolatedAsyncioTestCase):
         await self.service.refresh()
         result = await self.service.predict()
         self.assertEqual(result["date"], "2026-10-23")
-        self.assertEqual(result["model"], "Timestral-5M")
+        self.assertEqual(result["model"], "Timestral-28M")
         points = result["locations"][0]["points"]
         anchor = self.origin - timedelta(minutes=5)
         self.assertEqual(points[0], {"recorded_at": utc_string(anchor),
@@ -385,7 +385,7 @@ class APITests(unittest.TestCase):
             self.assertNotIn("internal error", response.text)
 
     def test_successful_location_filter_response(self):
-        result = {"date": "2026-10-23", "timezone": "Europe/Vienna", "model": "Timestral-5M",
+        result = {"date": "2026-10-23", "timezone": "Europe/Vienna", "model": "Timestral-28M",
                   "generated_at": "2026-10-23T12:30:00Z", "context_end": "2026-10-23T12:30:00Z",
                   "valid_until": "2026-10-23T21:59:59Z", "locations": [{"location_id": 262,
                   "title": "Hannovergasse", "status": "ok", "reason": None,
@@ -406,8 +406,8 @@ class ModelOutputTests(unittest.TestCase):
             with patch("torch.set_num_threads") as threads, patch("timestral.TimestralForecaster.from_pretrained") as factory:
                 load_forecaster()
                 threads.assert_called_once_with(1)
-                self.assertEqual(MODEL, "mistralai/Timestral-5M")
-                self.assertEqual(MODEL_REVISION, "bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f")
+                self.assertEqual(MODEL, "mistralai/Timestral-28M")
+                self.assertEqual(MODEL_REVISION, "49b26409ac87b5935539a5d8ffe7f397b720db47")
                 self.assertEqual(factory.call_args.args, (MODEL,))
                 self.assertEqual(factory.call_args.kwargs["revision"], MODEL_REVISION)
                 self.assertEqual(factory.call_args.kwargs["device"], "cpu")

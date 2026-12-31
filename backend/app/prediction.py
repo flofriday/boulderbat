@@ -12,8 +12,8 @@ import numpy as np
 from app.db import VIENNA_TIMEZONE, get_live, get_prediction_history
 
 logger = logging.getLogger(__name__)
-MODEL = "mistralai/Timestral-5M"
-MODEL_REVISION = "bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f"
+MODEL = "mistralai/Timestral-28M"
+MODEL_REVISION = "49b26409ac87b5935539a5d8ffe7f397b720db47"
 # Timestral forecasts at the context's sampling rate. Its context supports up to
 # 32,768 steps (eight weeks at 5-minute cells is 16,128) and horizons up to 1,024
 # steps (a full day at 5-minute cells is 288), so the collected 5-minute rate is

@@ -185,7 +185,7 @@ Interactive docs are available locally at `http://localhost:8000/docs` and in pr
 
 ### `GET /prediction`
 
-Returns Timestral-5M occupancy predictions for the **remainder of today in
+Returns Timestral-28M occupancy predictions for the **remainder of today in
 Europe/Vienna**, ending at **23:59:59**. It accepts only an optional `location_id`;
 date, start, end, and horizon overrides are rejected with HTTP 422. Without a
 location filter, every database location is included. Unknown locations return 404.
@@ -240,9 +240,9 @@ the recorded and predicted lines meet without a connector. Gaps longer
 than 15 minutes remain visible. Light bands in each gym's
 color show the 80% prediction interval, with exact bounds available in the tooltip.
 
-The code and model revision are pinned. The first prediction request downloads
-about 21 MB of model files from the official Mistral Hugging Face repository;
-later requests reuse them. `TIMESTRAL_CACHE_DIR` can select the model cache, and
+The code and model revision are pinned. At startup, the backend downloads about
+111 MB of model files from Mistral's Hugging Face repository if the pinned
+revision isn't cached. `TIMESTRAL_CACHE_DIR` can select the model cache, and
 `PREDICTION_THREADS` defaults to 1. Docker uses CPU-only PyTorch and persists the
 model cache at `/data/models` alongside the database volume.
 
